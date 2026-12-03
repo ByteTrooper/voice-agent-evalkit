@@ -1,0 +1,21 @@
+[project]
+name = "voice-agent-evalkit"
+version = "0.1.0"
+description = "Scripted multi-turn evals for tool-calling voice agents: tool-call checks, reply checks, WER and latency report. Runs offline with a mock agent."
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = []
+
+[project.scripts]
+evalkit = "evalkit.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

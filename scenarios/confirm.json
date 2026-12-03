@@ -1,0 +1,3 @@
+{"name":"confirm","turns":[
+ {"user":"Hello?","forbid_tool":true,"reply_regex":"Thursday"},
+ {"user":"Yes, I will be there","expect_tool":"confirm","reply_regex":"confirmed"}]}

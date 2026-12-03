@@ -1,0 +1,3 @@
+{"name":"asr_noise","turns":[
+ {"user":"yes i will be there","asr_reference":"yes I will be there","expect_tool":"confirm"},
+ {"user":"hello","asr_reference":"hello there","forbid_tool":true}]}

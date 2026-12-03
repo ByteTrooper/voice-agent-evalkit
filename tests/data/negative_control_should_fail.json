@@ -1,0 +1,2 @@
+{"name":"negative_control_should_fail","turns":[
+ {"user":"Yes, I will be there","expect_tool":"reschedule"}]}

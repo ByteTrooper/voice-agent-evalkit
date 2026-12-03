@@ -1,0 +1,2 @@
+{"name":"reschedule","turns":[
+ {"user":"Please move it to monday","expect_tool":"reschedule","expect_args":{"day":"Monday"}}]}
