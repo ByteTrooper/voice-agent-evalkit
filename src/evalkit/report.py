@@ -17,7 +17,8 @@ def render(results: list[dict]) -> str:
     wers = [w for r in results for w in r["wers"]]
     lines += ["", f"total: {total}/{len(results)} runs passed",
               f"turn latency ms: p50={percentile(lat, 50):.3f} "
-              f"p90={percentile(lat, 90):.3f} max={max(lat, default=0):.3f} (n={len(lat)})"]
+              f"p90={percentile(lat, 90):.3f} p95={percentile(lat, 95):.3f} "
+              f"max={max(lat, default=0):.3f} (n={len(lat)})"]
     if wers:
         lines.append(f"ASR WER: mean={sum(wers) / len(wers):.3f} over {len(wers)} utterances")
     return "\n".join(lines)
