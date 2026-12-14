@@ -81,3 +81,14 @@ def test_demo_writes_results_file(tmp_path):
 
 def test_demo_rejects_zero_runs(tmp_path):
     assert main(["demo", "-r", "0", "--out", str(tmp_path / "r.md")]) == 2
+
+
+def test_cli_summary_reports_p95(capsys=None):
+    import contextlib
+    import io
+
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        assert main([str(ROOT / "scenarios"), "-r", "1"]) == 0
+    out = buf.getvalue()
+    assert "p50=" in out and "p90=" in out and "p95=" in out
