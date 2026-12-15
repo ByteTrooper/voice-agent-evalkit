@@ -11,27 +11,25 @@ It ships with a deterministic `MockAgent`, so the whole suite runs offline with 
 
 ## Run it in 60 seconds
 
+No installs: the harness and the demo use only the Python standard library.
+
 ```sh
 git clone https://github.com/ByteTrooper/voice-agent-evalkit && cd voice-agent-evalkit
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-PYTHONPATH=src .venv/bin/python -m evalkit.cli demo
+PYTHONPATH=src python3 -m evalkit.cli demo
 ```
 
 `demo` runs the four shipped scenarios 1000 times each against the offline `MockAgent`, prints the per-scenario table, and writes [RESULTS.md](RESULTS.md): scenario pass rate, tool-call and reply check pass rate, ASR WER, and turn latency p50/p95/max. Run it again and it rewrites the same file, so the numbers always come from a run you can repeat.
 
+The harness's own tests need pytest, and include a negative control that must fail:
+
 ```sh
-.venv/bin/python -m pytest -q      # the harness's own tests, including a negative control that must fail
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pytest -q
 ```
 
 Use `-r` to change the run count (`demo -r 100` is a few seconds) and `--out` to write somewhere else.
 
-## Quick start
-
-```sh
-uv venv && uv pip install -r requirements.txt   # only pytest
-PYTHONPATH=src .venv/bin/python -m evalkit.cli scenarios -r 100
-.venv/bin/pytest -q
-```
+## Scenarios
 
 Scenarios are JSON, one file each:
 
@@ -65,7 +63,7 @@ turn latency ms: p50=0.003 p95=0.005 max=0.523 (n=6000)
 ASR WER: mean=0.250 over 2000 utterances
 ```
 
-`pytest`: 15 tests pass.
+`pytest`: 16 tests pass.
 
 ## Limitations
 
