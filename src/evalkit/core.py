@@ -35,6 +35,16 @@ class Turn:
     reply_regex: str | None = None          # must match the reply text
     asr_reference: str | None = None        # if set, WER of `user` vs this is recorded
 
+    def __post_init__(self) -> None:
+        # A turn that says nothing about which tool it expects cannot be
+        # checked, so a half-written expectation is a scenario bug, not a pass.
+        if self.expect_args and not self.expect_tool:
+            raise ValueError("expect_args needs expect_tool; otherwise the args are never checked")
+        if self.forbid_tool and self.expect_tool:
+            raise ValueError("forbid_tool and expect_tool contradict each other")
+        if not self.user or not self.user.strip():
+            raise ValueError("user text must not be empty")
+
 
 @dataclass
 class Scenario:
@@ -44,7 +54,13 @@ class Scenario:
     @classmethod
     def load(cls, path: str | Path) -> "Scenario":
         d = json.loads(Path(path).read_text(encoding="utf-8"))
-        return cls(d["name"], [Turn(**t) for t in d["turns"]])
+        turns = []
+        for i, t in enumerate(d["turns"], 1):
+            try:
+                turns.append(Turn(**t))
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"{Path(path).name} turn {i}: {exc}") from None
+        return cls(d["name"], turns)
 
 
 def _check(turn: Turn, out: AgentTurn) -> list[str]:
