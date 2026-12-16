@@ -40,6 +40,8 @@ Scenarios are JSON, one file each:
 
 Turn fields: `expect_tool`, `expect_args` (subset match), `forbid_tool`, `reply_regex`, `asr_reference` (records WER of `user` against it).
 
+A half-written turn is rejected when the scenario loads, with the file and turn number: `expect_args` without `expect_tool` (nothing would check the arguments), `forbid_tool` together with `expect_tool`, and empty user text.
+
 ## Layout
 
 ```
@@ -63,7 +65,7 @@ turn latency ms: p50=0.003 p95=0.005 max=0.523 (n=6000)
 ASR WER: mean=0.250 over 2000 utterances
 ```
 
-`pytest`: 16 tests pass.
+`pytest`: 22 tests pass.
 
 ## Limitations
 
