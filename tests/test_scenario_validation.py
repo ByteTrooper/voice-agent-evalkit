@@ -67,3 +67,42 @@ def test_shipped_scenarios_still_load():
     scs = [Scenario.load(p) for p in sorted((ROOT / "scenarios").glob("*.json"))]
     assert len(scs) == 4
     assert all(sc.turns for sc in scs)
+
+
+
+def test_invalid_reply_regex_is_rejected_at_load(tmp_path):
+    path = _write(tmp_path, {"name": "bad", "turns": [{"user": "hi", "reply_regex": "["}]})
+    try:
+        Scenario.load(path)
+    except ValueError as exc:
+        assert "turn 1" in str(exc) and "reply_regex" in str(exc)
+    else:
+        raise AssertionError("a regex that does not compile must fail at load, not mid-run")
+
+
+def test_expect_args_must_be_an_object():
+    try:
+        Turn(user="move it to monday", expect_tool="reschedule", expect_args=["day"])
+    except ValueError as exc:
+        assert "expect_args must be an object" in str(exc)
+    else:
+        raise AssertionError("a list of argument names must not be accepted")
+
+
+def test_expect_tool_must_be_a_name():
+    for bad in ("", "   ", 5):
+        try:
+            Turn(user="yes", expect_tool=bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"expect_tool {bad!r} must not be accepted")
+
+
+def test_asr_reference_must_be_a_string():
+    try:
+        Turn(user="hello", asr_reference=5)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("a non-string asr_reference must not be accepted")
