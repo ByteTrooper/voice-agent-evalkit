@@ -44,6 +44,21 @@ class Turn:
             raise ValueError("forbid_tool and expect_tool contradict each other")
         if not self.user or not self.user.strip():
             raise ValueError("user text must not be empty")
+        if self.expect_tool is not None and (
+            not isinstance(self.expect_tool, str) or not self.expect_tool.strip()
+        ):
+            raise ValueError("expect_tool must be a non-empty tool name")
+        if not isinstance(self.expect_args, dict):
+            raise ValueError("expect_args must be an object of argument names to values")
+        if self.reply_regex is not None:
+            if not isinstance(self.reply_regex, str) or not self.reply_regex:
+                raise ValueError("reply_regex must be a non-empty string")
+            try:
+                re.compile(self.reply_regex)
+            except re.error as exc:
+                raise ValueError(f"reply_regex does not compile: {exc}") from None
+        if self.asr_reference is not None and not isinstance(self.asr_reference, str):
+            raise ValueError("asr_reference must be a string")
 
 
 @dataclass
