@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import platform
 from datetime import datetime
-from typing import Iterable, Mapping
+from typing import Iterable, Mapping, Optional
 
 from .metrics import percentile
 
@@ -13,9 +13,24 @@ def _fmt(value: float, places: int = 3) -> str:
     return f"{value:.{places}f}"
 
 
+def _turns_of(result: dict, turns_per_scenario: Optional[Mapping[str, int]]) -> int:
+    """Turns this run actually executed.
+
+    A run records one latency per turn, so the result itself is the source of
+    truth. The caller's mapping is only a fallback for a result that carries no
+    latencies at all, which older callers can produce.
+    """
+    latencies = result.get("latencies")
+    if latencies is not None:
+        return len(latencies)
+    if turns_per_scenario is None:
+        return 0
+    return turns_per_scenario.get(result["name"], 0)
+
+
 def summarize(
     results: Iterable[dict],
-    turns_per_scenario: Mapping[str, int],
+    turns_per_scenario: Optional[Mapping[str, int]] = None,
 ) -> dict:
     """Reduce run results to the numbers RESULTS.md reports."""
     results = list(results)
@@ -24,8 +39,15 @@ def summarize(
 
     runs = len(results)
     passed_runs = sum(1 for r in results if r["passed"])
-    total_turns = sum(turns_per_scenario.get(r["name"], 0) for r in results)
+    total_turns = sum(_turns_of(r, turns_per_scenario) for r in results)
     failed_checks = sum(len(r["failures"]) for r in results)
+    # A pass rate outside 0..1 is never right: clamp, so a caller's wrong turn
+    # count cannot print a negative number of passed turns.
+    passed_turns = max(0, total_turns - failed_checks)
+    if total_turns:
+        turn_pass_rate = passed_turns / total_turns
+    else:
+        turn_pass_rate = 1.0 if failed_checks == 0 else 0.0
 
     latencies = [x * 1000.0 for r in results for x in r["latencies"]]
     wers = [w for r in results for w in r["wers"]]
@@ -36,7 +58,8 @@ def summarize(
         "scenario_pass_rate": passed_runs / runs,
         "turns": total_turns,
         "failed_checks": failed_checks,
-        "turn_pass_rate": (1.0 - failed_checks / total_turns) if total_turns else 1.0,
+        "turn_pass_rate": turn_pass_rate,
+        "passed_turns": passed_turns,
         "latency_p50_ms": percentile(latencies, 50),
         "latency_p95_ms": percentile(latencies, 95),
         "latency_max_ms": max(latencies) if latencies else 0.0,
@@ -48,8 +71,8 @@ def summarize(
 
 def build_results(
     results: Iterable[dict],
-    turns_per_scenario: Mapping[str, int],
-    runs: int,
+    turns_per_scenario: Optional[Mapping[str, int]] = None,
+    runs: int = 1,
     command: str = "python -m evalkit.cli demo",
     generated_at: str | None = None,
     agent_name: str = "MockAgent",
@@ -74,7 +97,7 @@ def build_results(
         "| --- | --- |",
         f"| scenario pass rate | {s['passed_runs']}/{s['runs']} runs "
         f"({100 * s['scenario_pass_rate']:.1f}%) |",
-        f"| tool-call and reply check pass rate | {s['turns'] - s['failed_checks']}"
+        f"| tool-call and reply check pass rate | {s['passed_turns']}"
         f"/{s['turns']} turns ({100 * s['turn_pass_rate']:.1f}%) |",
         f"| failed checks | {s['failed_checks']} |",
         f"| turn latency p50 | {_fmt(s['latency_p50_ms'])} ms |",
@@ -104,7 +127,7 @@ def build_results(
         ok = sum(1 for x in same if x["passed"])
         first = next((x["failures"][0] for x in same if x["failures"]), "")
         lines.append(
-            f"| {r['name']} | {turns_per_scenario.get(r['name'], 0)} | "
+            f"| {r['name']} | {_turns_of(r, turns_per_scenario)} | "
             f"{ok}/{len(same)} | {first} |"
         )
 
