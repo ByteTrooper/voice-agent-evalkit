@@ -92,3 +92,30 @@ def test_cli_summary_reports_p95(capsys=None):
         assert main([str(ROOT / "scenarios"), "-r", "1"]) == 0
     out = buf.getvalue()
     assert "p50=" in out and "p90=" in out and "p95=" in out
+
+
+
+def test_turn_rate_comes_from_the_runs_not_the_mapping():
+    sc = Scenario.load(ROOT / "tests/data/negative_control_should_fail.json")
+    res = run_suite(MockAgent, [sc], runs=2)
+    turns = sum(len(r["latencies"]) for r in res)
+    s = summarize(res, {})
+    assert s["turns"] == turns
+    assert s["passed_turns"] == max(0, turns - s["failed_checks"])
+    assert 0.0 <= s["turn_pass_rate"] <= 1.0
+
+
+def test_a_wrong_turn_count_cannot_produce_a_negative_rate():
+    sc = Scenario.load(ROOT / "tests/data/negative_control_should_fail.json")
+    res = run_suite(MockAgent, [sc], runs=2)
+    s = summarize(res, {sc.name: 1})
+    assert s["turn_pass_rate"] == 0.0
+    assert s["passed_turns"] == 0
+
+
+def test_results_file_reports_real_turn_counts_without_a_mapping():
+    scs, res = _results(runs=2)
+    turns = sum(len(r["latencies"]) for r in res)
+    md = build_results(res, None, runs=2, generated_at="2026-12-24T10:00:00+05:30")
+    assert f"/{turns} turns (" in md
+    assert "-1/" not in md
