@@ -18,7 +18,7 @@ git clone https://github.com/ByteTrooper/voice-agent-evalkit && cd voice-agent-e
 PYTHONPATH=src python3 -m evalkit.cli demo
 ```
 
-`demo` runs the four shipped scenarios 1000 times each against the offline `MockAgent`, prints the per-scenario table, and writes [RESULTS.md](RESULTS.md): scenario pass rate, tool-call and reply check pass rate, ASR WER, and turn latency p50/p95/max. Run it again and it rewrites the same file, so the numbers always come from a run you can repeat.
+`demo` runs the four shipped scenarios 1000 times each (that is the default) against the offline `MockAgent`, prints the per-scenario table, and writes [RESULTS.md](RESULTS.md): scenario pass rate, tool-call and reply check pass rate, ASR WER, and turn latency p50/p95/max. Run it again and it rewrites the same file, so the numbers always come from a run you can repeat.
 
 The harness's own tests need pytest, and include a negative control that must fail:
 
@@ -27,7 +27,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pytest -q
 ```
 
-Use `-r` to change the run count (`demo -r 100` is a few seconds) and `--out` to write somewhere else.
+`-r` sets the run count (`demo -r 100` is a few seconds); without it `demo` runs 1000 per scenario, and a scenario directory runs once. `--out` writes somewhere else.
 
 ## Scenarios
 
@@ -65,7 +65,7 @@ turn latency ms: p50=0.003 p95=0.005 max=0.523 (n=6000)
 ASR WER: mean=0.250 over 2000 utterances
 ```
 
-`pytest`: 26 tests pass.
+`pytest`: 30 tests pass.
 
 ## Limitations
 
