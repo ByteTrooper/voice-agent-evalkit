@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from evalkit.agents import MockAgent
-from evalkit.cli import main
+from evalkit.cli import DEMO_RUNS, _resolve_runs, main
 from evalkit.core import Scenario, run_suite
 from evalkit.results import build_results, summarize
 
@@ -119,3 +119,15 @@ def test_results_file_reports_real_turn_counts_without_a_mapping():
     md = build_results(res, None, runs=2, generated_at="2026-12-24T10:00:00+05:30")
     assert f"/{turns} turns (" in md
     assert "-1/" not in md
+
+
+def test_demo_default_run_count_matches_the_readme():
+    """The README's one command is `demo` with no -r, and it overwrites RESULTS.md.
+
+    With a default of 1 it replaced the committed 1000-run file with four runs and
+    a 100% pass rate over six turns, which is not what the README says it ran.
+    """
+    assert DEMO_RUNS == 1000
+    assert _resolve_runs(None, "demo") == DEMO_RUNS
+    assert _resolve_runs(None, "scenarios") == 1
+    assert _resolve_runs(7, "demo") == 7
